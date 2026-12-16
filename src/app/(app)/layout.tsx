@@ -6,7 +6,8 @@ import { configured, errorText, supabase } from '@/lib/supabase';
 import { ShopContext, type Shop } from '@/components/shop';
 import { Loading, Problem } from '@/components/ui';
 import { L, t, useLang } from '@/lib/lang';
-import { Master, NavIcon } from '@/components/art';
+import { ShopLogo } from '@/components/shop-logo';
+import { NavIcon } from '@/components/art';
 import { LangSwitch } from '@/components/lang-switch';
 import type { Profile } from '@/lib/types';
 
@@ -18,7 +19,7 @@ const NAV = [
 ];
 
 export default function AppLayout({ children }: { children: ReactNode }) {
-  const lang = useLang(); const router = useRouter(); const path = usePathname();
+  useLang(); const router = useRouter(); const path = usePathname();
   const [data, setData] = useState<Omit<Shop, 'reload' | 'toast'> | null>(null);
   const [err, setErr] = useState('');
   const [note, setNote] = useState<{ text: string; bad?: boolean } | null>(null);
@@ -61,7 +62,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
     <ShopContext.Provider value={{ ...data, reload, toast }}>
       <div className="shell">
         <aside className="side">
-          <Link href="/" className="brand"><Master className="brand-man" /><span>{lang === 'mr' ? data.settings.name_mr || data.settings.name : data.settings.name}</span></Link>
+          <Link href="/" className="brand"><ShopLogo /></Link>
           <nav aria-label={t('Main')}>{nav.map((n) => <Link key={n.href} href={n.href} aria-current={active(n.href) ? 'page' : undefined}><NavIcon href={n.href} />{L(n)}</Link>)}</nav>
           <div className="me"><LangSwitch /><button className="link" onClick={out}>{t('Log out')}</button></div>
         </aside>

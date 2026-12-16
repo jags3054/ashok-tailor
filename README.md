@@ -56,6 +56,10 @@ where id = (select id from public.profiles where role = 'owner');
 ## Printing
 Choose the paper at the top of the bill or slip. In the Chrome print window pick the same paper, keep scale at 100% turn off "Headers and footers" and turn on "Background graphics". The bill prints in colour on A5 and A4, and in plain black on the 80mm roll.
 
+## Shop logo and bill header
+- Logo: `public/shop-logo.png`. Bill banner: `public/bill-header.jpg`. Replace the file and keep the same name and shape.
+- The address and phone on the A5 and A4 bill are part of the banner picture. If they change, make a new banner. The 80mm roll uses the text from Settings.
+
 ## Good to know
 - Sizes: type `25 1/2`, `25.5` or `24 x 14`. Enter moves to the next box.
 - Language: the Marathi / English buttons are at the bottom of the menu. Each phone or PC remembers its own choice.

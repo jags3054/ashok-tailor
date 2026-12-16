@@ -6,6 +6,7 @@ import { dmy, rupees } from '@/lib/format';
 import { L, setLang, t, useLang } from '@/lib/lang';
 import { upiUrl } from '@/lib/links';
 import { STAGES, gname } from '@/lib/garments';
+import { ShopLogo } from '@/components/shop-logo';
 import { GarmentIcon, Master } from '@/components/art';
 import { LangSwitch } from '@/components/lang-switch';
 import { Qr } from '@/components/qr';
@@ -17,7 +18,7 @@ type Tracked = { shop: { name: string; name_mr: string; phone: string; address: 
 const SAY = ['Your clothes are being cut', 'Your clothes are being stitched', 'Your clothes are at the trial stage', 'Your clothes are ready', 'Your clothes have been delivered'];
 
 export default function Track() {
-  const lang = useLang(); const { code } = useParams<{ code: string }>();
+  useLang(); const { code } = useParams<{ code: string }>();
   const [o, setO] = useState<Tracked | null>(null); const [err, setErr] = useState('');
   const load = useCallback(async () => {
     const { data, error } = await supabase.rpc('track_order', { p_code: code });
@@ -39,7 +40,7 @@ export default function Track() {
   const call = o.shop.phone.replace(/[^\d+]/g, '');
   return (
     <main className="track"><div className="track-in">
-      <header className="track-head"><div><LangSwitch /><p className="track-shop">{lang === 'mr' ? o.shop.name_mr || o.shop.name : o.shop.name}</p><p>{t('Bill')} {o.bill_no}</p></div><Master className="track-man" /></header>
+      <header className="track-head"><div><LangSwitch /><ShopLogo /><p>{t('Bill')} {o.bill_no}</p></div><Master className="track-man" /></header>
       <section className="card"><p className="muted">{t('Hello {x}', { x: o.name })}</p><h1>{t(o.cancelled ? 'This order is cancelled' : SAY[step])}</h1>
         {!o.cancelled && <Tape items={o.items} labels />}
         <dl className="sums">{o.trial_date && !o.delivered_on && <div><dt>{t('Trial date')}</dt><dd>{dmy(o.trial_date)}</dd></div>}<div><dt>{t(o.delivered_on ? 'Delivered' : 'Delivery date')}</dt><dd>{dmy(o.delivered_on ?? o.delivery_date)}</dd></div></dl></section>

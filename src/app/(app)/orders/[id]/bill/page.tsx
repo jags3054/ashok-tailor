@@ -4,7 +4,7 @@ import { useOrder } from '@/lib/use-order';
 import { dmy, rupees } from '@/lib/format';
 import { gname } from '@/lib/garments';
 import { useShop } from '@/components/shop';
-import { GarmentIcon, Master } from '@/components/art';
+import { GarmentIcon } from '@/components/art';
 import { Qr } from '@/components/qr';
 import { trackUrl, upiUrl } from '@/lib/links';
 import { PrintPage } from '@/components/print-page';
@@ -19,8 +19,12 @@ export default function Bill() {
   return (
     <PrintPage back={`/orders/${o.id}`} start={s.bill_paper} title={`Bill ${o.bill_no} ${o.customer_name}`}>
       <article className="bill">
-        <header><Master className="bill-man" /><div className="bill-shop"><p className="shop" lang="mr">{s.name_mr || s.name}</p>{s.name_mr && <p className="shop-en">{s.name}</p>}
-          <p className="bill-line">अचूक माप, उत्तम शिलाई</p>{s.address && <p>{s.address}</p>}{s.phone && <p>मो. <b>{s.phone}</b></p>}{gst && s.gstin && <p>GSTIN: {s.gstin}</p>}</div></header>
+        {/* Colour banner on A5 and A4. It already has the address and phone printed in it. To change it, replace public/bill-header.jpg. */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <header className="bill-banner"><img src="/bill-header.jpg" width={1274} height={360} alt={`${s.name}, ${s.address}, ${s.phone}`} />{gst && s.gstin && <p>GSTIN: {s.gstin}</p>}</header>
+        {/* Plain text on the roll: photos come out as black patches on a thermal printer. */}
+        <header className="bill-text"><p className="shop" lang="mr">{s.name_mr || s.name}</p>{s.name_mr && <p className="shop-en">{s.name}</p>}
+          {s.address && <p>{s.address}</p>}{s.phone && <p>मो. <b>{s.phone}</b></p>}{gst && s.gstin && <p>GSTIN: {s.gstin}</p>}</header>
         <div className="bill-tape" aria-hidden="true" />
         {o.cancelled_at && <p className="void">CANCELLED / रद्द</p>}
         <div className="meta"><div><span>बिल नं. / Bill no.</span><b>{o.bill_no}</b></div><div><span>तारीख / Date</span><b>{dmy(o.order_date)}</b></div>
