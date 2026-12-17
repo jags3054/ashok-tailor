@@ -9,6 +9,7 @@ import { GARMENTS, SETS } from '@/lib/garments';
 import { message, waLink, type MessageKind } from '@/lib/whatsapp';
 import { useOrder } from '@/lib/use-order';
 import { GarmentIcon } from '@/components/art';
+import { SendBill } from '@/components/send-bill';
 import { useShop } from '@/components/shop';
 import { MeasureView } from '@/components/measure';
 import { DueTag, Field, Loading, Modal, Problem, Two } from '@/components/ui';
@@ -22,7 +23,7 @@ export default function OrderPage() {
   const { data, err, load } = useOrder(id); const { owner, settings, karigars, toast } = useShop();
   const [dialog, setDialog] = useState<'pay' | 'deliver' | 'cancel' | null>(null); const [del, setDel] = useState<Payment | null>(null);
   const [amount, setAmount] = useState(''); const [method, setMethod] = useState('cash'); const [refund, setRefund] = useState(true);
-  const [busy, setBusy] = useState(false); const [fail, setFail] = useState(''); const key = useRef('');
+  const [sending, setSending] = useState(false); const [busy, setBusy] = useState(false); const [fail, setFail] = useState(''); const key = useRef('');
   if (err && !data) return <Problem text={err} retry={load} />;
   if (!data) return <Loading />;
   const { order: o, items, payments } = data; const open = !o.cancelled_at; const delivered = Boolean(o.delivered_on);
@@ -40,7 +41,7 @@ export default function OrderPage() {
     const { error } = await supabase.from('order_items').update(row).eq('id', item);
     if (error) toast(errorText(error), true); else load();
   }
-  const kinds: { k: MessageKind; label: string }[] = [{ k: 'booked', label: 'Send bill' }];
+  const kinds: { k: MessageKind; label: string }[] = [];
   if (!delivered && o.trial_date) kinds.push({ k: 'trial', label: 'Trial ready' });
   if (!delivered) kinds.push({ k: 'ready', label: 'Clothes ready' });
   if (o.balance > 0) kinds.push({ k: 'balance', label: 'Balance reminder' });
@@ -78,10 +79,11 @@ export default function OrderPage() {
               {owner && open && <button className="link danger" onClick={() => { setFail(''); setDel(p); }} aria-label={`${t('Delete payment')} ${rupees(p.amount)}`}>{t('Delete')}</button>}</li>)}</ul>}
           </section>
           <section className="card"><h2>{t('Dates')}</h2><dl className="sums"><div><dt>{t('Order')}</dt><dd>{dmy(o.order_date)}</dd></div>{o.trial_date && <div><dt>{t('Trial')}</dt><dd>{dmy(o.trial_date)}</dd></div>}<div><dt>{t('Delivery')}</dt><dd>{dmy(o.delivery_date)}</dd></div></dl>{o.note && <p>{t('Note')}: {o.note}</p>}</section>
-          {open && <section className="card"><h2>{t('WhatsApp')}</h2>{o.customer_phone ? <div className="stack">{kinds.map(({ k, label }) => <a key={k} className="btn" target="_blank" rel="noreferrer" href={waLink(o.customer_phone, message(k, o, settings))}>{t(label)}</a>)}</div> : <p className="muted">{t('Add a mobile number to the customer to send messages.')}</p>}</section>}
+          {open && <section className="card"><h2>{t('WhatsApp')}</h2><div className="stack"><button className="btn main" onClick={() => setSending(true)}>{t('Send bill PDF')}</button>{o.customer_phone ? kinds.map(({ k, label }) => <a key={k} className="btn" target="_blank" rel="noreferrer" href={waLink(o.customer_phone, message(k, o, settings))}>{t(label)}</a>) : <p className="muted">{t('Add a mobile number to the customer to send messages.')}</p>}</div></section>}
           {open && owner && <button className="link danger" onClick={() => start('cancel')}>{t('Cancel this order')}</button>}
         </div>
       </div>
+      {sending && <SendBill order={o} items={items} onClose={() => setSending(false)} />}
       {dialog === 'pay' && <Modal title="Take payment" onClose={() => setDialog(null)}><form className="form" onSubmit={(e) => { e.preventDefault(); if (Number(amount) > 0) settle(false); else setFail('Write the amount received.'); }}>
         <p className="wide">{t('Balance:')}{' '}<b>{rupees(o.balance)}</b></p>{payFields}{fail && <p className="err" role="alert">{t(fail)}</p>}<div className="actions"><button className="btn main" disabled={busy}>{t('Save payment')}</button></div></form></Modal>}
       {dialog === 'deliver' && <Modal title={t('Deliver bill {n}', { n: o.bill_no })} onClose={() => setDialog(null)}><form className="form" onSubmit={(e) => { e.preventDefault(); settle(true); }}>

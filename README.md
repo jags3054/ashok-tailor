@@ -52,6 +52,9 @@ Add the UPI ID in Settings to print a payment QR with the balance. Make one smal
 - To restore: make a new Supabase project, run `schema.sql`, connect the app, create the login, then Settings > Restore a backup. Do this before adding any customer. Bill numbers, history keep working.
 - The login password is not in the backup.
 
+## Sending the bill
+Order page > Send bill PDF. On a phone, Share PDF opens the phone's share menu: choose WhatsApp and the customer. On a PC, or when the customer is not in the contacts, the PDF is saved and the customer's chat opens: attach the file and send. Only WhatsApp's paid Business API can send files with no tap at all.
+
 ## Printing
 Choose the paper at the top of the bill or slip. In the Chrome print window pick the same paper, keep scale at 100% turn off "Headers and footers" and turn on "Background graphics". The bill prints in colour on A5 and A4, and in plain black on the 80mm roll.
 
