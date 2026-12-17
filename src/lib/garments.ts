@@ -1,5 +1,5 @@
 import { getLang } from './lang';
-import type { Stage, Values } from './types';
+import type { Values } from './types';
 
 export type Field = { key: string; en: string; mr: string; text?: boolean };
 export type Style = { key: string; en: string; mr: string };
@@ -50,11 +50,6 @@ export const GARMENTS: Record<string, { en: string; mr: string; sets: string[] }
   other: { en: 'Alteration / other', mr: 'दुरुस्ती / इतर', sets: [] },
 };
 export const gname = (g: string, lang: 'en' | 'mr' = getLang()) => GARMENTS[g]?.[lang] ?? g;
-
-export const STAGES: { key: Stage; en: string; mr: string }[] = [
-  { key: 'cutting', en: 'Cutting', mr: 'कटिंग' }, { key: 'stitching', en: 'Stitching', mr: 'शिलाई' },
-  { key: 'trial', en: 'Trial', mr: 'ट्रायल' }, { key: 'ready', en: 'Ready', mr: 'तयार' }, { key: 'delivered', en: 'Delivered', mr: 'दिले' },
-];
 
 const EIGHTHS: Record<string, string> = { '125': '1/8', '25': '1/4', '375': '3/8', '5': '1/2', '625': '5/8', '75': '3/4', '875': '7/8' };
 const SYMBOLS: Record<string, string> = { '½': '1/2', '¼': '1/4', '¾': '3/4', '⅛': '1/8', '⅜': '3/8', '⅝': '5/8', '⅞': '7/8' };

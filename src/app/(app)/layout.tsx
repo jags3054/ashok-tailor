@@ -13,7 +13,7 @@ import type { Profile } from '@/lib/types';
 
 const NAV = [
   { href: '/', en: 'Home', mr: 'मुख्य पान' }, { href: '/orders/new', en: 'New order', mr: 'नवीन ऑर्डर' },
-  { href: '/orders', en: 'Orders & delivery', mr: 'ऑर्डर आणि डिलिव्हरी' }, { href: '/work', en: 'Work', mr: 'काम' },
+  { href: '/orders', en: 'Orders & delivery', mr: 'ऑर्डर आणि डिलिव्हरी' },
   { href: '/customers', en: 'Customers', mr: 'ग्राहक' }, { href: '/reports', en: 'Reports', mr: 'रिपोर्ट', owner: true },
   { href: '/settings', en: 'Settings', mr: 'सेटिंग', owner: true },
 ];

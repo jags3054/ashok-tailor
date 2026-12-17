@@ -21,7 +21,7 @@ create table public.shop_settings (
   gst_enabled boolean not null default false,
   gst_rate numeric(5,2) not null default 5 check (gst_rate between 0 and 50),
   gstin text not null default '',
-  bill_note text not null default 'कपडे घेताना हे बिल सोबत आणावे. Please bring this bill at delivery.',
+  bill_note text not null default 'Please bring this bill at delivery.',
   default_days int not null default 8 check (default_days between 0 and 365),
   wa_language text not null default 'mr' check (wa_language in ('mr','en')),
   bill_paper text not null default 'A5' check (bill_paper in ('A5','A4','80mm')),
@@ -107,8 +107,7 @@ create table public.orders (
   delivered_on date,
   cancelled_at timestamptz,
   created_by uuid references public.profiles(id) on delete set null,
-  created_at timestamptz not null default now(),
-  track_code text not null unique default replace(gen_random_uuid()::text, '-', '')
+  created_at timestamptz not null default now()
 );
 create index on public.orders (customer_id);
 create index on public.orders (delivery_date);
@@ -335,19 +334,6 @@ left join lateral (
          bool_and(i.stage in ('ready','delivered')) as all_ready
   from public.order_items i where i.order_id = o.id) it on true;
 
--- What a customer sees after scanning the bill. The long random code is the key.
--- Never returns the mobile number, address, measurements, rates or any other order.
-create or replace function public.track_order(p_code text) returns jsonb language sql stable security definer set search_path = '' as $$
-  select jsonb_build_object(
-    'shop', jsonb_build_object('name', s.name, 'name_mr', s.name_mr, 'phone', s.phone, 'address', s.address, 'upi_id', s.upi_id, 'language', s.wa_language),
-    'bill_no', o.bill_no, 'name', split_part(trim(o.customer_name), ' ', 1), 'order_date', o.order_date, 'trial_date', o.trial_date,
-    'delivery_date', o.delivery_date, 'delivered_on', o.delivered_on, 'cancelled', o.cancelled_at is not null,
-    'total', o.total, 'paid', o.paid, 'balance', o.balance,
-    'items', (select jsonb_agg(jsonb_build_object('garment', i->>'garment', 'description', '', 'quantity', (i->>'quantity')::int, 'stage', i->>'stage')) from jsonb_array_elements(o.items) i))
-  from public.orders_view o cross join public.shop_settings s
-  where s.id = 1 and length(p_code) = 32 and o.track_code = p_code
-$$;
-
 create function public.owner_report(p_from date, p_to date) returns jsonb
 language plpgsql stable security definer set search_path = '' as $$
 begin
@@ -472,6 +458,6 @@ revoke execute on all functions in schema public from public, anon, authenticate
 grant execute on function public.today_ist(), public.is_active(), public.is_owner(), public.save_order(jsonb),
   public.settle_order(bigint,numeric,text,boolean,uuid), public.cancel_order(bigint,boolean,text),
   public.owner_report(date,date), public.owner_backup(), public.restore_backup(jsonb) to authenticated;
-grant execute on function public.setup_needed(), public.track_order(text) to anon, authenticated;
+grant execute on function public.setup_needed() to anon, authenticated;
 
 commit;

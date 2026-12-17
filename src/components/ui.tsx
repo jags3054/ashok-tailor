@@ -1,6 +1,5 @@
 'use client';
 import { useEffect, useRef, type ReactNode } from 'react';
-import { STAGES } from '@/lib/garments';
 import { dmy, rupees, today, daysBetween } from '@/lib/format';
 import type { ItemSummary, Order } from '@/lib/types';
 import { gname } from '@/lib/garments';
@@ -36,21 +35,6 @@ export function Modal({ title, onClose, children }: { title: string; onClose: ()
   );
 }
 
-/** The order's progress, drawn as a measuring tape pulled out stage by stage. */
-export function Tape({ items, labels }: { items: ItemSummary[]; labels?: boolean }) {
-  const pieces = items.reduce((n, i) => n + i.quantity, 0) || 1;
-  const done = items.reduce((n, i) => n + i.quantity * (STAGES.findIndex((s) => s.key === i.stage) + 1), 0) / (pieces * STAGES.length);
-  const slowest = Math.min(...items.map((i) => STAGES.findIndex((s) => s.key === i.stage)));
-  const now = STAGES[Number.isFinite(slowest) ? slowest : 0];
-  return (
-    <div className={'tape' + (labels ? ' big' : '')} role="img" aria-label={L(now)}>
-      <div className="tape-track"><div className="tape-fill" style={{ width: `${done * 100}%` }} /></div>
-      {labels ? <div className="tape-labels">{STAGES.map((s, i) => <span key={s.key} className={i <= slowest ? 'on' : ''}>{L(s)}</span>)}</div>
-        : <span className="tape-now">{L(now)}</span>}
-    </div>
-  );
-}
-
 export function DueTag({ o }: { o: Pick<Order, 'delivery_date' | 'delivered_on' | 'cancelled_at' | 'urgent'> }) {
   if (o.cancelled_at) return <span className="tag red">{t('Cancelled')}</span>;
   if (o.delivered_on) return <span className="tag green">{t('Delivered')} {dmy(o.delivered_on)}</span>;
@@ -67,7 +51,6 @@ export function OrderRow({ o }: { o: Order }) {
       <span className="billno">{o.bill_no}</span>
       <span className="who"><b>{o.customer_name}</b><small>{itemsText(o.items)}</small></span>
       <span className="when"><DueTag o={o} /></span>
-      <Tape items={o.items} />
       <span className="money">{o.cancelled_at ? '–' : o.balance > 0 ? <><b>{rupees(o.balance)}</b><small>{t('balance')}</small></> : <><b>{rupees(o.total)}</b><small>{t('paid')}</small></>}</span>
     </Link>
   );

@@ -1,48 +1,4 @@
-/** Original drawings for the shop: the master tailor and the garment icons. */
-export function Master({ className }: { className?: string }) {
-  const ticks = (x: number, y: number, n: number) => Array.from({ length: n }, (_, i) => <path key={i} d={`M${x} ${y + i * 9}h${i % 2 ? 5 : 9}`} />);
-  return (
-    <svg className={className} viewBox="30 10 214 226" aria-hidden="true" focusable="false">
-      {/* shirt and arms */}
-      <path d="M36 236c0-52 14-76 50-84l34-8 34 8c36 8 50 32 50 84z" fill="#fbfaf4" />
-      <path d="M62 236c2-22 1-38-4-50M178 236c-2-22-1-38 4-50" stroke="#c9d3ce" strokeWidth="3" fill="none" strokeLinecap="round" />
-      {/* waistcoat */}
-      <path d="M78 155c-8 20-8 50-6 81h96c2-31 2-61-6-81l-18-6-24 46-24-46z" fill="#8f2d2b" />
-      <path d="M120 195v41" stroke="#6d1f1e" strokeWidth="2.5" />
-      <circle cx="126" cy="208" r="3.4" fill="#f4c430" /><circle cx="126" cy="226" r="3.4" fill="#f4c430" />
-      <path d="M144 212h18v12h-18z" fill="#7a2523" /><path d="M146 212l4-10 5 10 4-8 1 8z" fill="#f4c430" />
-      {/* neck and collar */}
-      <path d="M103 128h34v24l-17 16-17-16z" fill="#b97a4e" /><path d="M103 138c10 9 24 9 34 0v8c-10 9-24 9-34 0z" fill="#a0653d" />
-      <path d="M101 142l19 25-15 14-16-29zM139 142l-19 25 15 14 16-29z" fill="#fff" stroke="#c9d3ce" strokeWidth="1.5" strokeLinejoin="round" />
-      {/* head */}
-      <ellipse cx="74" cy="92" rx="9" ry="13" fill="#b97a4e" /><ellipse cx="166" cy="92" rx="9" ry="13" fill="#b97a4e" />
-      <path d="M76 74c0-32 18-46 44-46s44 14 44 46v22c0 30-20 48-44 48S76 126 76 96z" fill="#cb8b5c" />
-      <path d="M72 84c-6-40 12-66 50-66 36 0 52 26 46 66l-7 0c0-16-4-26-12-32-20 6-44 4-58-5-8 8-12 20-12 37z" fill="#2a2523" />
-      <path d="M72 84c-1-8-1-14 0-20l7 4c-1 5-1 10 0 16zM168 84c1-8 1-14 0-20l-7 4c1 5 1 10 0 16z" fill="#8d8a86" />
-      {/* face */}
-      <path d="M88 77c6-6 15-6 21-2M131 75c6-4 15-4 21 2" stroke="#2a2523" strokeWidth="4.5" fill="none" strokeLinecap="round" />
-      <circle cx="100" cy="92" r="4" fill="#2a2523" /><circle cx="140" cy="92" r="4" fill="#2a2523" />
-      <g fill="rgba(255,255,255,.18)" stroke="#2f2a27" strokeWidth="3"><circle cx="100" cy="93" r="14.5" /><circle cx="140" cy="93" r="14.5" /></g>
-      <path d="M114.5 91c3-3 8-3 11 0M85.5 91l-9-3M154.5 91l9-3" stroke="#2f2a27" strokeWidth="3" fill="none" />
-      <path d="M120 94c-2 8-5 11-5 14 0 4 10 4 10 0" stroke="#a0653d" strokeWidth="3" fill="none" strokeLinecap="round" />
-      <path d="M120 115c-8-5-20-3-28 8-2 2-5 2-7 1 3 8 22 10 35 1 13 9 32 7 35-1-2 1-5 1-7-1-8-11-20-13-28-8z" fill="#2a2523" />
-      <path d="M109 129c6 5 16 5 22 0" stroke="#7d3f2c" strokeWidth="3" fill="none" strokeLinecap="round" />
-      {/* tape around the neck */}
-      <path d="M86 150c-10 4-12 18-12 30v50h17v-48c0-12 1-18 7-22zM154 150c10 4 12 18 12 30v36h-17v-34c0-12-1-18-7-22z" fill="#f4c430" stroke="#b98d10" strokeWidth="1.5" />
-      <g stroke="#3b2f08" strokeWidth="1.8">{ticks(74.8, 180, 6)}{ticks(149.8, 180, 4)}</g>
-      <path d="M74 226h17v6H74zM149 212h17v6h-17z" fill="#8a8f8c" />
-      {/* raised hand with shears */}
-      <path d="M194 236c4-26 8-44 14-58l20 8c-2 18-6 34-10 50z" fill="#fbfaf4" stroke="#c9d3ce" strokeWidth="2" />
-      <path d="M206 180l24 9 2-9-24-9z" fill="#e4e9e6" stroke="#c9d3ce" strokeWidth="1.5" />
-      <g fill="none" stroke="#c43d35" strokeWidth="6.5"><ellipse cx="205" cy="140" rx="9" ry="13" transform="rotate(-14 205 140)" /><ellipse cx="228" cy="147" rx="8" ry="12" transform="rotate(40 228 147)" /></g>
-      <path d="M208 127l10-62c4 4 6 10 5 17l-9 47zM222 137l-22-58c-2 6-1 12 2 18l14 43z" fill="#cdd6d2" stroke="#7f8b86" strokeWidth="1.5" strokeLinejoin="round" />
-      <circle cx="214" cy="115" r="3.2" fill="#5d6964" />
-      <path d="M207 174c-6-8-8-20-3-27 4-5 9-3 10 3l1 5c3-5 9-5 11 0 4 1 6 5 5 10-1 8-3 12-5 17z" fill="#cb8b5c" />
-      <path d="M215 155l-1 9M226 156l-2 9" stroke="#a0653d" strokeWidth="2" strokeLinecap="round" />
-    </svg>
-  );
-}
-
+/** Garment and menu icons. */
 const SHIRT = 'M17 7l-11 6 4 10 5-2v20h18V21l5 2 4-10-11-6c-2 4-12 4-14 0z';
 const PANT = 'M14 6h20l3 36h-9l-4-24-4 24h-9z';
 const COAT = 'M17 6L7 12 5 38h6v5h26v-5h6l-2-26-10-6-7 14z';

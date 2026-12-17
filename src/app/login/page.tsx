@@ -4,7 +4,6 @@ import { useRouter } from 'next/navigation';
 import { configured, errorText, loginEmail, supabase, tenDigits } from '@/lib/supabase';
 import { t, useLang } from '@/lib/lang';
 import { ShopLogo } from '@/components/shop-logo';
-import { Master } from '@/components/art';
 import { LangSwitch } from '@/components/lang-switch';
 import { Field, Problem } from '@/components/ui';
 
@@ -42,7 +41,7 @@ export default function Login() {
   return (
     <main className="gate">
       <div className="gate-in">
-        <div className="gate-brand"><Master className="gate-man" /><ShopLogo /></div>
+        <div className="gate-brand"><ShopLogo /></div>
         <div className="gate-side"><LangSwitch />
           {down ? <div className="gate-box"><Problem text={down} retry={start} /></div> : setup === null ? <p className="empty" role="status">{t('Loading…')}</p> :
             <form className="gate-box form" onSubmit={submit}>

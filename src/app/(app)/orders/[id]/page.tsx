@@ -5,14 +5,13 @@ import Link from 'next/link';
 import { useParams, useSearchParams } from 'next/navigation';
 import { errorText, supabase } from '@/lib/supabase';
 import { dmy, rupees, uuid } from '@/lib/format';
-import { STAGES, GARMENTS, SETS } from '@/lib/garments';
-import { trackUrl } from '@/lib/links';
+import { GARMENTS, SETS } from '@/lib/garments';
 import { message, waLink, type MessageKind } from '@/lib/whatsapp';
 import { useOrder } from '@/lib/use-order';
 import { GarmentIcon } from '@/components/art';
 import { useShop } from '@/components/shop';
 import { MeasureView } from '@/components/measure';
-import { DueTag, Field, Loading, Modal, Problem, Tape, Two } from '@/components/ui';
+import { DueTag, Field, Loading, Modal, Problem, Two } from '@/components/ui';
 import type { Payment } from '@/lib/types';
 
 const KIND = { advance: 'Advance', payment: 'Payment', refund: 'Returned' };
@@ -56,7 +55,6 @@ export default function OrderPage() {
           {open && <Link className="btn" href={`/orders/${o.id}/edit`}>{t('Change')}</Link>}
           {open && o.balance > 0 && <button className="btn" onClick={() => start('pay')}>{t('Take payment')}</button>}
           {open && !delivered && <button className="btn main" onClick={() => start('deliver')}>{t('Deliver')}</button>}</div></header>
-      {open && <Tape items={o.items} labels />}
       <div className="two">
         <div>
           {items.map((i) => (
@@ -64,7 +62,7 @@ export default function OrderPage() {
               <div className="item-head"><h2><GarmentIcon name={i.garment} /><Two en={GARMENTS[i.garment]?.en ?? i.garment} mr={GARMENTS[i.garment]?.mr ?? ''} /> × {i.quantity}</h2><b>{rupees(i.amount)}</b></div>
               {(i.description || i.design_no || i.note) && <p className="muted">{[i.description, i.design_no && `${t('Design')} ${i.design_no}`, i.note && `${t('Note')}: ${i.note}`].filter(Boolean).join(' | ')}</p>}
               {open && <div className="grid2">
-                <Field label="Stage"><select value={i.stage} onChange={(e) => change(i.id, { stage: e.target.value })}>{STAGES.map((s) => <option key={s.key} value={s.key}>{L(s)}</option>)}</select></Field>
+                <label className="check given"><input type="checkbox" checked={i.stage === 'delivered'} onChange={(e) => change(i.id, { stage: e.target.checked ? 'delivered' : 'cutting' })} /> {t('Given to customer')}</label>
                 <Field label="Karigar"><select value={i.karigar_id ?? ''} onChange={(e) => change(i.id, { karigar_id: e.target.value ? Number(e.target.value) : null })}><option value="">{t('Not decided')}</option>{karigars.filter((k) => k.active || k.id === i.karigar_id).map((k) => <option key={k.id} value={k.id}>{k.name}</option>)}</select></Field>
               </div>}
               {i.measurements.map((m) => <div key={m.set} className="part"><h3>{SETS[m.set] && <Two en={SETS[m.set].en} mr={SETS[m.set].mr} />}</h3><MeasureView setKey={m.set} sizes={m.sizes} styles={m.styles} /></div>)}
@@ -80,7 +78,6 @@ export default function OrderPage() {
               {owner && open && <button className="link danger" onClick={() => { setFail(''); setDel(p); }} aria-label={`${t('Delete payment')} ${rupees(p.amount)}`}>{t('Delete')}</button>}</li>)}</ul>}
           </section>
           <section className="card"><h2>{t('Dates')}</h2><dl className="sums"><div><dt>{t('Order')}</dt><dd>{dmy(o.order_date)}</dd></div>{o.trial_date && <div><dt>{t('Trial')}</dt><dd>{dmy(o.trial_date)}</dd></div>}<div><dt>{t('Delivery')}</dt><dd>{dmy(o.delivery_date)}</dd></div></dl>{o.note && <p>{t('Note')}: {o.note}</p>}</section>
-          {open && <section className="card"><h2>{t('Customer page')}</h2><p className="muted">{t('The customer sees this after scanning the bill.')}</p><div className="actions"><a className="btn" target="_blank" rel="noreferrer" href={`/track/${o.track_code}`}>{t('Open')}</a>{!trackUrl(o) && <p className="hint">{t('The QR and link appear on bills once the app is online.')}</p>}</div></section>}
           {open && <section className="card"><h2>{t('WhatsApp')}</h2>{o.customer_phone ? <div className="stack">{kinds.map(({ k, label }) => <a key={k} className="btn" target="_blank" rel="noreferrer" href={waLink(o.customer_phone, message(k, o, settings))}>{t(label)}</a>)}</div> : <p className="muted">{t('Add a mobile number to the customer to send messages.')}</p>}</section>}
           {open && owner && <button className="link danger" onClick={() => start('cancel')}>{t('Cancel this order')}</button>}
         </div>
@@ -88,7 +85,6 @@ export default function OrderPage() {
       {dialog === 'pay' && <Modal title="Take payment" onClose={() => setDialog(null)}><form className="form" onSubmit={(e) => { e.preventDefault(); if (Number(amount) > 0) settle(false); else setFail('Write the amount received.'); }}>
         <p className="wide">{t('Balance:')}{' '}<b>{rupees(o.balance)}</b></p>{payFields}{fail && <p className="err" role="alert">{t(fail)}</p>}<div className="actions"><button className="btn main" disabled={busy}>{t('Save payment')}</button></div></form></Modal>}
       {dialog === 'deliver' && <Modal title={t('Deliver bill {n}', { n: o.bill_no })} onClose={() => setDialog(null)}><form className="form" onSubmit={(e) => { e.preventDefault(); settle(true); }}>
-        {!o.all_ready && <p className="warn wide">{t('Some garments are not marked ready yet. This marks all of them as delivered.')}</p>}
         {o.balance > 0 ? <><p className="wide">{t('Balance:')}{' '}<b>{rupees(o.balance)}</b></p>{payFields}{Number(amount) < o.balance && <p className="warn wide">{t('{x} will stay as balance.', { x: rupees(o.balance - (Number(amount) || 0)) })}</p>}</> : <p className="wide">{t('The bill is fully paid.')}</p>}
         {fail && <p className="err" role="alert">{t(fail)}</p>}<div className="actions"><button className="btn main" disabled={busy}>{t(o.balance > 0 && Number(amount) > 0 ? 'Save payment and deliver' : 'Deliver')}</button></div></form></Modal>}
       {dialog === 'cancel' && <Modal title={t('Cancel bill {n}?', { n: o.bill_no })} onClose={() => setDialog(null)}><div className="form">

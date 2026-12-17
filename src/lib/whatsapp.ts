@@ -1,6 +1,5 @@
 import { gname } from './garments';
 import { dmy, rupees } from './format';
-import { trackUrl } from './links';
 import type { Order, Settings } from './types';
 
 export type MessageKind = 'booked' | 'trial' | 'ready' | 'balance';
@@ -15,9 +14,7 @@ export function message(kind: MessageKind, o: Order, s: Settings): string {
   const mr = s.wa_language === 'mr';
   const shop = mr ? s.name_mr || s.name : s.name;
   const items = o.items.map((i) => `${gname(i.garment, mr ? 'mr' : 'en')} x ${i.quantity}`).join(', ');
-  const link = trackUrl(o);
-  const see = link ? (mr ? `\n\nऑर्डर कुठे पोहोचली ते इथे पहा:\n${link}` : `\n\nSee your order here:\n${link}`) : '';
-  const sign = `${see}\n\n${shop}${s.phone ? `\n${s.phone}` : ''}`;
+  const sign = `\n\n${shop}${s.phone ? `\n${s.phone}` : ''}`;
   if (mr) {
     const hi = `नमस्कार ${o.customer_name},\n`;
     if (kind === 'booked') return `${hi}${shop} मध्ये तुमची ऑर्डर नोंदवली आहे.\n\nबिल नं.: ${o.bill_no}\nकपडे: ${items}\nएकूण: ${rupees(o.total)}\nजमा: ${rupees(o.paid)}\nबाकी: ${rupees(o.balance)}${o.trial_date ? `\nट्रायल तारीख: ${dmy(o.trial_date)}` : ''}\nडिलिव्हरी तारीख: ${dmy(o.delivery_date)}\n\nधन्यवाद!${sign}`;

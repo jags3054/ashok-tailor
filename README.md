@@ -20,6 +20,7 @@ Never run `schema.sql` again. Run only the files you have not run yet, in this o
 1. `supabase/update-one-login.sql`, only if you started with the very first version (email logins)
 2. `supabase/update-tracking.sql`, if you started before order tracking was added
 3. `supabase/update-backup.sql`, if you started before the backup button was added
+4. `supabase/update-remove-tracking.sql`, if `update-tracking.sql` was ever run, after the new app is live
 
 Then run `npm install` and deploy the new code.
 
@@ -42,15 +43,13 @@ where id = (select id from public.profiles where role = 'owner');
 - Style choices: add or remove to match the shop
 - GST: off until you turn it on. It applies to new bills only.
 
-## Customer tracking and UPI
-- Every bill has a QR. The customer scans it and sees the stage, delivery date and balance, without a login. Anyone holding that bill or link can see the same, but never the mobile number, measurements or other orders.
-- The QR appears only when the app is opened at its live https address. To print bills from a PC running localhost, set `NEXT_PUBLIC_SITE_URL` to the live address.
-- Add the UPI ID in Settings to print a payment QR with the balance. Make one small real payment to test it. Payments are not recorded by themselves: check that the money arrived, then press Take payment.
+## UPI
+Add the UPI ID in Settings to print a payment QR with the balance. Make one small real payment to test it. Payments are not recorded by themselves: check that the money arrived, then press Take payment.
 
 ## Backup
 - Settings > Backup downloads one .zip with an Excel file to read and `backup.json` to restore from. Keep the .zip as it is. Home shows a reminder after 7 days.
 - The file holds customer names, mobile numbers and measurements, so store it somewhere private.
-- To restore: make a new Supabase project, run `schema.sql`, connect the app, create the login, then Settings > Restore a backup. Do this before adding any customer. Bill numbers, history and the QR codes on old bills keep working if the web address is the same.
+- To restore: make a new Supabase project, run `schema.sql`, connect the app, create the login, then Settings > Restore a backup. Do this before adding any customer. Bill numbers, history keep working.
 - The login password is not in the backup.
 
 ## Printing

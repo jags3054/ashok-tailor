@@ -8,7 +8,7 @@ import { safeSearch, today } from '@/lib/format';
 import { Loading, OrderRow, Problem } from '@/components/ui';
 import type { Order } from '@/lib/types';
 
-const TABS = [['open', 'Open'], ['today', 'Due today'], ['late', 'Late'], ['ready', 'Ready to give'], ['balance', 'Balance left'], ['delivered', 'Delivered'], ['cancelled', 'Cancelled'], ['all', 'All']];
+const TABS = [['open', 'Open'], ['today', 'Due today'], ['late', 'Late'], ['balance', 'Balance left'], ['delivered', 'Delivered'], ['cancelled', 'Cancelled'], ['all', 'All']];
 const SIZE = 50;
 export default function Orders() {
   useLang();
@@ -34,7 +34,6 @@ export default function Orders() {
           r = r.is('delivered_on', null);
           if (tab === 'today') r = r.eq('delivery_date', t);
           if (tab === 'late') r = r.lt('delivery_date', t);
-          if (tab === 'ready') r = r.eq('all_ready', true);
         }
       }
       const newest = search || ['delivered', 'cancelled', 'all'].includes(tab);
